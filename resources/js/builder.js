@@ -138,9 +138,14 @@ function registerCustomBlocks(editor) {
  * Main Alpine.js pageBuilderApp component
  */
 function pageBuilderApp({ pageId, initialHtml, initialCss, initialJs, initialGjsData }) {
+    // Non-reactive variables (prevent Alpine proxy overhead / freezing)
+    let editor = null;
+    let cmHtml = null;
+    let cmCss = null;
+    let cmJs = null;
+
     return {
         // State
-        editor: null,
         device: 'desktop',
         viewMode: 'visual',
         leftTab: 'blocks',
@@ -156,10 +161,7 @@ function pageBuilderApp({ pageId, initialHtml, initialCss, initialJs, initialGjs
         isSaving: false,
         savedSuccess: false,
 
-        // Code editor state
-        cmHtml: null,
-        cmCss: null,
-        cmJs: null,
+
 
         // Import fields
         importHtml: '',
@@ -182,7 +184,7 @@ function pageBuilderApp({ pageId, initialHtml, initialCss, initialJs, initialGjs
         },
 
         initGrapeJS(htmlContent, cssContent, gjsData) {
-            this.editor = grapesjs.init({
+            editor = grapesjs.init({
                 container: '#gjs',
                 height: '100%',
                 width: 'auto',
@@ -242,16 +244,16 @@ function pageBuilderApp({ pageId, initialHtml, initialCss, initialJs, initialGjs
             });
 
             // Load existing data after editor is fully ready
-            this.editor.on('load', () => {
+            editor.on('load', () => {
                 if (gjsData && Object.keys(gjsData).length > 0) {
-                    this.editor.loadProjectData(gjsData);
+                    editor.loadProjectData(gjsData);
                 } else if (htmlContent) {
-                    this.editor.setComponents(htmlContent);
-                    this.editor.setStyle(cssContent || '');
+                    editor.setComponents(htmlContent);
+                    editor.setStyle(cssContent || '');
                 }
 
                 // Inject empty state and min-height CSS into the canvas iframe
-                const iframe = this.editor.Canvas.getDocument();
+                const iframe = editor.Canvas.getDocument();
                 if (iframe) {
                     const style = iframe.createElement('style');
                     style.innerHTML = `
@@ -275,15 +277,15 @@ function pageBuilderApp({ pageId, initialHtml, initialCss, initialJs, initialGjs
             });
 
             // Register custom blocks
-            registerCustomBlocks(this.editor);
+            registerCustomBlocks(editor);
 
             // Sync code editors when GrapeJS changes (debounced)
             let syncTimeout;
-            this.editor.on('update', () => {
+            editor.on('update', () => {
                 clearTimeout(syncTimeout);
                 syncTimeout = setTimeout(() => {
-                    const newHtml = this.editor.getHtml();
-                    const newCss = this.editor.getCss();
+                    const newHtml = editor.getHtml();
+                    const newCss = editor.getCss();
                     // HTML editor shows full document (head + tailwind + body)
                     this.updateCodeEditor('html', this.buildFullHtml(newHtml, newCss));
                     this.updateCodeEditor('css', newCss);
@@ -306,19 +308,19 @@ function pageBuilderApp({ pageId, initialHtml, initialCss, initialJs, initialGjs
             // Show full HTML document in the code editor (not just body snippet)
             const fullHtml = this.buildFullHtml(htmlContent || '', cssContent || '');
 
-            this.cmHtml = new EditorView({
+            cmHtml = new EditorView({
                 doc: fullHtml,
                 extensions: [...commonExtensions, html()],
                 parent: document.getElementById('cm-html'),
             });
 
-            this.cmCss = new EditorView({
+            cmCss = new EditorView({
                 doc: cssContent || '/* Your custom CSS here */\n',
                 extensions: [...commonExtensions, css()],
                 parent: document.getElementById('cm-css'),
             });
 
-            this.cmJs = new EditorView({
+            cmJs = new EditorView({
                 doc: jsContent || '// Your JavaScript here\n',
                 extensions: [...commonExtensions, javascript()],
                 parent: document.getElementById('cm-js'),
@@ -367,7 +369,7 @@ ${body}
         },
 
         updateCodeEditor(type, content) {
-            const cmMap = { html: this.cmHtml, css: this.cmCss };
+            const cmMap = { html: cmHtml, css: cmCss };
             const cm = cmMap[type];
             if (!cm) return;
             const current = cm.state.doc.toString();
@@ -379,9 +381,9 @@ ${body}
         },
 
         applyCodeChanges() {
-            if (!this.editor) return;
-            const fullHtml = this.cmHtml?.state.doc.toString() || '';
-            const cssContent = this.cmCss?.state.doc.toString() || '';
+            if (!editor) return;
+            const fullHtml = cmHtml?.state.doc.toString() || '';
+            const cssContent = cmCss?.state.doc.toString() || '';
 
             // Extract body content from full HTML document
             const bodyContent = this.extractBodyContent(fullHtml);
@@ -389,8 +391,8 @@ ${body}
             const inlineStyle = this.extractStyleContent(fullHtml);
             const finalCss = inlineStyle || cssContent;
 
-            this.editor.setComponents(bodyContent);
-            this.editor.setStyle(finalCss);
+            editor.setComponents(bodyContent);
+            editor.setStyle(finalCss);
             // Also sync CSS editor if we got it from the HTML
             if (inlineStyle) {
                 this.updateCodeEditor('css', inlineStyle);
@@ -401,14 +403,14 @@ ${body}
         },
 
         applyImport() {
-            if (!this.editor) return;
+            if (!editor) return;
 
             if (this.importHtml) {
-                this.editor.setComponents(this.importHtml);
+                editor.setComponents(this.importHtml);
                 this.updateCodeEditor('html', this.importHtml);
             }
             if (this.importCss) {
-                this.editor.setStyle(this.importCss);
+                editor.setStyle(this.importCss);
                 this.updateCodeEditor('css', this.importCss);
             }
             if (this.importJs) {
@@ -421,11 +423,11 @@ ${body}
         },
 
         exportHtmlFile() {
-            if (!this.editor) return;
+            if (!editor) return;
 
-            const html = this.editor.getHtml();
-            const css = this.editor.getCss();
-            const js = this.cmJs?.state.doc.toString() || '';
+            const html = editor.getHtml();
+            const css = editor.getCss();
+            const js = cmJs?.state.doc.toString() || '';
             const pageName = this.$wire.name || 'untitled-page';
 
             const fullHtml = `<!DOCTYPE html>
@@ -463,34 +465,34 @@ ${body}
 
         setDevice(device) {
             this.device = device;
-            if (!this.editor) return;
+            if (!editor) return;
             const deviceMap = {
                 desktop: 'Desktop',
                 tablet: 'Tablet',
                 mobile: 'Mobile',
             };
-            this.editor.setDevice(deviceMap[device]);
+            editor.setDevice(deviceMap[device]);
         },
 
         undo() {
-            this.editor?.UndoManager.undo();
+            editor?.UndoManager.undo();
         },
 
         redo() {
-            this.editor?.UndoManager.redo();
+            editor?.UndoManager.redo();
         },
 
         async save() {
-            if (!this.editor) return;
+            if (!editor) return;
 
             this.isSaving = true;
             this.savedSuccess = false;
 
             try {
-                const html = this.editor.getHtml();
-                const css = this.editor.getCss();
-                const js = this.cmJs?.state.doc.toString() || '';
-                const gjsData = this.editor.getProjectData();
+                const html = editor.getHtml();
+                const css = editor.getCss();
+                const js = cmJs?.state.doc.toString() || '';
+                const gjsData = editor.getProjectData();
 
                 await this.$wire.saveContent(html, css, js, gjsData);
                 await this.$wire.save();
@@ -537,13 +539,13 @@ ${body}
                     const uploadedData = Array.isArray(data.data) ? data.data : [data.data];
                     this.mediaList.unshift(...uploadedData);
                     
-                    if (this.editor) {
+                    if (editor) {
                         const newAssets = uploadedData.map(m => ({
                             src: m.file_url || m.src,
                             type: m.file_type === 'image' || m.type === 'image' ? 'image' : 'video',
                             name: m.file_name
                         }));
-                        this.editor.AssetManager.add(newAssets);
+                        editor.AssetManager.add(newAssets);
                     }
                     this.showNotification('Media uploaded!');
                 }
@@ -556,17 +558,17 @@ ${body}
         },
 
         insertMedia(item) {
-            if (!this.editor) return;
-            const selected = this.editor.getSelected();
+            if (!editor) return;
+            const selected = editor.getSelected();
 
             if (item.file_type === 'image') {
                 if (selected && selected.get('type') === 'image') {
                     selected.set('src', item.file_url);
                 } else {
-                    this.editor.addComponents(`<img src="${item.file_url}" alt="${item.file_name}" class="max-w-full rounded-xl">`);
+                    editor.addComponents(`<img src="${item.file_url}" alt="${item.file_name}" class="max-w-full rounded-xl">`);
                 }
             } else {
-                this.editor.addComponents(`<video src="${item.file_url}" class="w-full rounded-xl" controls></video>`);
+                editor.addComponents(`<video src="${item.file_url}" class="w-full rounded-xl" controls></video>`);
             }
             this.showNotification('Media inserted!');
         },
@@ -577,14 +579,14 @@ ${body}
                 const data = await response.json();
                 if (data.success) {
                     this.mediaList = data.data;
-                    if (this.editor) {
+                    if (editor) {
                         // Sync to GrapeJS Asset Manager
                         const assets = data.data.map(m => ({
                             src: m.file_url,
                             type: m.file_type === 'image' ? 'image' : 'video',
                             name: m.file_name
                         }));
-                        this.editor.AssetManager.add(assets);
+                        editor.AssetManager.add(assets);
                     }
                 }
             } catch (e) {

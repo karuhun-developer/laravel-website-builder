@@ -80,6 +80,13 @@ class PageBuilder extends Component
 
     public function save(): void
     {
+        if (empty($this->name)) {
+            $this->name = 'Untitled Page ' . uniqid();
+        }
+        if (empty($this->slug)) {
+            $this->slug = Str::slug($this->name);
+        }
+
         $this->validate();
 
         $this->isSaving = true;
