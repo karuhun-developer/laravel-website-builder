@@ -1,0 +1,379 @@
+@import "tailwindcss";
+@import "grapesjs/dist/css/grapes.min.css";
+
+@layer base {
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+}
+
+/* ================================================================
+   GRAPEJS DARK THEME OVERRIDES
+   Applied AFTER grapes.min.css to override default white theme
+   ================================================================ */
+
+/* --- Canvas wrapper --- */
+.gjs-editor {
+    background: #0d0f18 !important;
+    border: none !important;
+}
+
+.gjs-cv-canvas {
+    background: #0d0f18 !important;
+    width: 100% !important;
+    top: 0 !important;
+    height: 100% !important;
+}
+
+/* panels: { defaults: [] } means no panels are created — nothing to hide */
+
+/* Hide the duplicate Selector Manager that GrapeJS auto-appends inside StyleManager */
+.gjs-sm-sectors > .gjs-clm-tags {
+    display: none !important;
+}
+
+/* Style the standalone Selector Manager for dark mode */
+.gjs-clm-tags {
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+.gjs-clm-tags .gjs-clm-tag {
+    background-color: #7c3aed !important; /* violet-600 */
+    color: white !important;
+    border: none !important;
+    border-radius: 6px !important;
+    padding: 2px 8px !important;
+    font-size: 11px !important;
+    margin-bottom: 4px !important;
+}
+
+.gjs-clm-tags .gjs-clm-tag-close {
+    color: rgba(255,255,255,0.7) !important;
+}
+
+.gjs-clm-tags .gjs-clm-select {
+    background-color: rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    color: white !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+}
+
+.gjs-clm-tags .gjs-clm-select::placeholder {
+    color: rgba(255,255,255,0.3) !important;
+}
+
+/* --- Block Manager --- */
+.gjs-block-categories {
+    padding: 4px 0 !important;
+}
+
+.gjs-block-category .gjs-title {
+    padding: 6px 12px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    color: rgba(255,255,255,0.25) !important;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+    cursor: default !important;
+}
+
+/* Hide block category collapse arrow */
+.gjs-block-category .gjs-title .fa,
+.gjs-block-category .gjs-title [class*="fa-"] {
+    display: none !important;
+}
+
+.gjs-blocks-c {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 5px !important;
+    padding: 6px 8px !important;
+}
+
+.gjs-block {
+    width: 100% !important;
+    min-height: 60px !important;
+    margin: 0 !important;
+    padding: 8px 4px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(255,255,255,0.04) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    border-radius: 10px !important;
+    color: rgba(255,255,255,0.55) !important;
+    font-size: 10px !important;
+    cursor: grab !important;
+    transition: all 0.15s ease !important;
+    text-align: center !important;
+    box-shadow: none !important;
+}
+
+.gjs-block:hover {
+    background: rgba(139, 92, 246, 0.15) !important;
+    border-color: rgba(139, 92, 246, 0.5) !important;
+    color: rgba(255,255,255,0.9) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15) !important;
+}
+
+.gjs-block__media {
+    margin-bottom: 4px !important;
+}
+
+.gjs-block__media svg {
+    width: 20px !important;
+    height: 20px !important;
+}
+
+.gjs-block-label {
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+    word-break: break-word !important;
+}
+
+/* --- Layer Manager --- */
+.gjs-layer-manager,
+.gjs-layers-c {
+    background: transparent !important;
+}
+
+.gjs-layer {
+    background: transparent !important;
+    border-color: rgba(255,255,255,0.07) !important;
+    color: rgba(255,255,255,0.65) !important;
+    font-size: 11px !important;
+}
+
+.gjs-layer.gjs-selected {
+    background: rgba(139, 92, 246, 0.2) !important;
+    border-color: rgba(139, 92, 246, 0.4) !important;
+}
+
+.gjs-layer:hover {
+    background: rgba(255,255,255,0.04) !important;
+}
+
+.gjs-layer-title {
+    color: rgba(255,255,255,0.65) !important;
+}
+
+.gjs-layer__icon {
+    color: rgba(255,255,255,0.3) !important;
+}
+
+/* --- Style Manager --- */
+.gjs-sm-sectors {
+    background: transparent !important;
+}
+
+.gjs-sm-sector .gjs-sm-title {
+    padding: 8px 10px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.07em !important;
+    color: rgba(255,255,255,0.35) !important;
+    background: rgba(255,255,255,0.03) !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+    cursor: pointer !important;
+}
+
+/* Fix the oversized arrow on style sectors */
+.gjs-sm-sector .gjs-sm-title .gjs-sm-caret,
+.gjs-sm-sector .gjs-sm-title .fa-chevron-right,
+.gjs-sm-sector .gjs-sm-title .fa,
+.gjs-sm-sector .gjs-sm-title [class*="gjs-arrow"] {
+    font-size: 10px !important;
+    width: 12px !important;
+    height: 12px !important;
+    line-height: 1 !important;
+    float: none !important;
+    margin-left: auto !important;
+    opacity: 0.4 !important;
+    flex-shrink: 0 !important;
+}
+
+/* Fix sector title layout to prevent arrow overflow */
+.gjs-sm-sector .gjs-sm-title {
+    display: flex !important;
+    align-items: center !important;
+}
+
+.gjs-sm-title-arrow {
+    font-size: 10px !important;
+    margin-left: auto !important;
+    opacity: 0.4 !important;
+}
+
+.gjs-sm-properties {
+    padding: 4px 0 !important;
+    background: transparent !important;
+}
+
+.gjs-sm-property {
+    padding: 5px 10px !important;
+    background: transparent !important;
+}
+
+.gjs-sm-label {
+    color: rgba(255,255,255,0.45) !important;
+    font-size: 10px !important;
+    margin-bottom: 3px !important;
+}
+
+.gjs-sm-field,
+.gjs-sm-field input,
+.gjs-sm-field select {
+    background: rgba(255,255,255,0.07) !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    border-radius: 6px !important;
+    color: rgba(255,255,255,0.85) !important;
+    font-size: 11px !important;
+    padding: 4px 8px !important;
+}
+
+.gjs-sm-field:focus-within {
+    border-color: rgba(139, 92, 246, 0.6) !important;
+}
+
+.gjs-sm-field input:focus,
+.gjs-sm-field select:focus {
+    outline: none !important;
+}
+
+.gjs-field-color-picker {
+    background: rgba(255,255,255,0.07) !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+}
+
+/* --- Trait Manager --- */
+.gjs-trt-traits {
+    background: transparent !important;
+    padding: 8px !important;
+}
+
+.gjs-trt-trait {
+    padding: 5px 0 !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+    background: transparent !important;
+}
+
+.gjs-trt-trait__label {
+    color: rgba(255,255,255,0.45) !important;
+    font-size: 10px !important;
+    margin-bottom: 3px !important;
+}
+
+.gjs-field,
+.gjs-trt-trait .gjs-field input,
+.gjs-trt-trait .gjs-field select,
+.gjs-trt-trait .gjs-field textarea {
+    background: rgba(255,255,255,0.07) !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    border-radius: 6px !important;
+    color: rgba(255,255,255,0.85) !important;
+    font-size: 11px !important;
+    padding: 4px 8px !important;
+}
+
+/* --- Canvas toolbar (element actions) --- */
+.gjs-toolbar {
+    background: rgba(17, 14, 40, 0.95) !important;
+    border: 1px solid rgba(139, 92, 246, 0.4) !important;
+    border-radius: 8px !important;
+    backdrop-filter: blur(12px) !important;
+    padding: 2px !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4) !important;
+}
+
+.gjs-toolbar-item {
+    color: rgba(255,255,255,0.7) !important;
+    border-radius: 6px !important;
+    transition: all 0.15s !important;
+}
+
+.gjs-toolbar-item:hover {
+    background: rgba(139, 92, 246, 0.25) !important;
+    color: white !important;
+}
+
+/* --- Selected & hovered element outline --- */
+.gjs-selected {
+    outline: 2px solid rgba(139, 92, 246, 0.9) !important;
+    outline-offset: 0px !important;
+}
+
+.gjs-hovered {
+    outline: 1px dashed rgba(139, 92, 246, 0.4) !important;
+}
+
+/* Resize handles */
+.gjs-resizer-h {
+    background: rgba(139, 92, 246, 0.85) !important;
+    border-color: white !important;
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 2px !important;
+}
+
+/* --- CodeMirror --- */
+.cm-editor {
+    height: 100% !important;
+    background: #0d0f18 !important;
+}
+
+.cm-editor .cm-scroller {
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+}
+
+.cm-editor.cm-focused {
+    outline: none !important;
+}
+
+/* --- Pagination --- */
+nav[aria-label="Pagination"] span,
+nav[aria-label="Pagination"] a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.03);
+    transition: all 0.15s;
+    text-decoration: none;
+    margin: 0 2px;
+}
+
+nav[aria-label="Pagination"] a:hover {
+    background: rgba(139, 92, 246, 0.2);
+    border-color: rgba(139, 92, 246, 0.4);
+    color: rgba(255,255,255,0.9);
+}
+
+nav[aria-label="Pagination"] [aria-current="page"] {
+    background: rgba(139, 92, 246, 0.3);
+    border-color: rgba(139, 92, 246, 0.5);
+    color: rgb(167, 139, 250);
+}
+
+/* --- Custom Scrollbar --- */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
